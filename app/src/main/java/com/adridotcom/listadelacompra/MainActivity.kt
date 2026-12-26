@@ -89,6 +89,17 @@ private data class FoodItem(
     val toBuy: Boolean = true
 )
 
+private fun isDuplicateFoodName(
+    name: String,
+    items: List<FoodItem>,
+    excludingId: String? = null
+): Boolean {
+    val normalizedName = name.trim()
+    return normalizedName.isNotEmpty() && items.any { item ->
+        item.id != excludingId && item.name.trim().equals(normalizedName, ignoreCase = true)
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -145,6 +156,7 @@ private fun ShoppingListScreen(
 ) {
     val input = remember { mutableStateOf("") }
     val editingItem = remember { mutableStateOf<FoodItem?>(null) }
+    val duplicateInput = isDuplicateFoodName(input.value, items)
 
     Scaffold { contentPadding ->
         Column(
@@ -170,13 +182,19 @@ private fun ShoppingListScreen(
                     onValueChange = { input.value = it },
                     modifier = Modifier.weight(1f),
                     label = { Text(stringResource(R.string.new_food_label)) },
+                    isError = duplicateInput,
+                    supportingText = {
+                        if (duplicateInput) {
+                            Text(stringResource(R.string.duplicate_food))
+                        }
+                    },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(
                         onDone = {
                             val name = input.value.trim()
-                            if (name.isNotEmpty()) {
+                            if (name.isNotEmpty() && !isDuplicateFoodName(name, items)) {
                                 onAdd(name)
                                 input.value = ""
                             }
@@ -186,12 +204,12 @@ private fun ShoppingListScreen(
                 Button(
                     onClick = {
                         val name = input.value.trim()
-                        if (name.isNotEmpty()) {
+                        if (name.isNotEmpty() && !isDuplicateFoodName(name, items)) {
                             onAdd(name)
                             input.value = ""
                         }
                     },
-                    enabled = input.value.isNotBlank()
+                    enabled = input.value.isNotBlank() && !duplicateInput
                 ) {
                     Text(stringResource(R.string.add_button))
                 }
@@ -225,6 +243,7 @@ private fun ShoppingListScreen(
     editingItem.value?.let { item ->
         RenameDialog(
             item = item,
+            items = items,
             onDismiss = { editingItem.value = null },
             onSave = { name ->
                 onRename(item.id, name)
@@ -296,10 +315,12 @@ private fun FoodItemRow(
 @Composable
 private fun RenameDialog(
     item: FoodItem,
+    items: List<FoodItem>,
     onDismiss: () -> Unit,
     onSave: (String) -> Unit
 ) {
     val name = remember(item.id) { mutableStateOf(item.name) }
+    val duplicateName = isDuplicateFoodName(name.value, items, excludingId = item.id)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -309,13 +330,19 @@ private fun RenameDialog(
                 value = name.value,
                 onValueChange = { name.value = it },
                 label = { Text(stringResource(R.string.new_food_label)) },
+                isError = duplicateName,
+                supportingText = {
+                    if (duplicateName) {
+                        Text(stringResource(R.string.duplicate_food))
+                    }
+                },
                 singleLine = true
             )
         },
         confirmButton = {
             TextButton(
                 onClick = { onSave(name.value.trim()) },
-                enabled = name.value.isNotBlank()
+                enabled = name.value.isNotBlank() && !duplicateName
             ) {
                 Text(stringResource(R.string.save_button))
             }

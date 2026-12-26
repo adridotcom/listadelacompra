@@ -4,6 +4,7 @@
     <string name="new_food_label">Añadir alimento</string>
     <string name="add_button">Añadir</string>
     <string name="empty_list">Tu lista está vacía. Añade algo que necesites comprar.</string>
+    <string name="duplicate_food">Ese alimento ya está en la lista.</string>
     <string name="edit_button">Editar</string>
     <string name="delete_button">Eliminar</string>
     <string name="edit_title">Cambiar nombre</string>
