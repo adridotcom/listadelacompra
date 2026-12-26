@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Lista de la compra</string>
+    <string name="title">Mi compra</string>
+    <string name="new_food_label">Añadir alimento</string>
+    <string name="add_button">Añadir</string>
+    <string name="empty_list">Tu lista está vacía. Añade algo que necesites comprar.</string>
+    <string name="edit_button">Editar</string>
+    <string name="delete_button">Eliminar</string>
+    <string name="edit_title">Cambiar nombre</string>
+    <string name="save_button">Guardar</string>
+    <string name="cancel_button">Cancelar</string>
+</resources>
